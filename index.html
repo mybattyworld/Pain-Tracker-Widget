@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pain Tracker Widget</title>
+    <style>
+        :root {
+            --notion-bg: transparent;
+            --primary: #eb5757;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--notion-bg);
+            margin: 0;
+            padding: 10px;
+            color: #37352f;
+        }
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 300px;
+        }
+        svg {
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+        }
+        .body-part {
+            fill: #e0e0e0;
+            stroke: #fff;
+            stroke-width: 2;
+            transition: fill 0.2s;
+        }
+        .body-part:hover {
+            fill: #d0d0d0;
+        }
+        .selected {
+            fill: var(--primary) !important;
+        }
+        .controls {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.05);
+        }
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h4 id="part-label">Select a Region</h4>
+    <svg viewBox="0 0 100 200">
+        <circle class="body-part" data-name="Head" cx="50" cy="20" r="15" />
+        <rect class="body-part" data-name="Torso" x="30" y="40" width="40" height="60" rx="5" />
+        <rect class="body-part" data-name="Left Arm" x="5" y="45" width="20" height="70" rx="10" />
+        <rect class="body-part" data-name="Right Arm" x="75" y="45" width="20" height="70" rx="10" />
+        <rect class="body-part" data-name="Left Leg" x="32" y="105" width="16" height="85" rx="8" />
+        <rect class="body-part" data-name="Right Leg" x="52" y="105" width="16" height="85" rx="8" />
+    </svg>
+
+    <div class="controls">
+        <label>Severity: <span id="sev-val">5</span>/10</label>
+        <input type="range" id="severity" min="1" max="10" value="5">
+        <button onclick="logPain()" style="margin-top:10px; cursor:pointer;">Copy Data</button>
+    </div>
+</div>
+
+<script>
+    let selectedPart = "";
+    const label = document.getElementById('part-label');
+    const slider = document.getElementById('severity');
+    const sevVal = document.getElementById('sev-val');
+
+    document.querySelectorAll('.body-part').forEach(part => {
+        part.addEventListener('click', () => {
+            document.querySelectorAll('.body-part').forEach(p => p.classList.remove('selected'));
+            part.classList.add('selected');
+            selectedPart = part.getAttribute('data-name');
+            label.innerText = "Location: " + selectedPart;
+        });
+    });
+
+    slider.oninput = function() {
+        sevVal.innerHTML = this.value;
+    }
+
+    function logPain() {
+        if(!selectedPart) {
+            alert("Please select a body part first!");
+            return;
+        }
+        const data = `Pain: ${selectedPart} | Severity: ${slider.value}/10`;
+        navigator.clipboard.writeText(data);
+        alert("Copied to clipboard! Paste into your Notion notes.");
+    }
+</script>
+
+</body>
+</html>
